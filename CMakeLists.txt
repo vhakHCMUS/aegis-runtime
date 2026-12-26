@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.20)
 project(aegis_execution LANGUAGES CXX CUDA)
 
+# Avoid propagating an older CUDA host compiler libstdc++ path ahead of the CXX linker.
+list(FILTER CMAKE_CUDA_IMPLICIT_LINK_DIRECTORIES EXCLUDE REGEX "/lib/gcc/")
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CUDA_STANDARD 17)
@@ -22,6 +25,11 @@ set_target_properties(aegis-gpu-probe PROPERTIES
     CUDA_SEPARABLE_COMPILATION ON
 )
 
+add_library(aegis-gpu-kernels STATIC
+    execution/gpu/kernels/vector_add.cu
+)
+target_include_directories(aegis-gpu-kernels PUBLIC execution/gpu/include)
+
 add_executable(aegis-cpu-probe
     execution/cpu/cpu_probe.cpp
 )
@@ -40,4 +48,10 @@ if(AEGIS_BUILD_TESTS)
     target_include_directories(aegis-test-cuda-utils PRIVATE execution/gpu/include)
     target_link_libraries(aegis-test-cuda-utils PRIVATE GTest::gtest_main CUDA::cudart)
     add_test(NAME cuda_utils COMMAND aegis-test-cuda-utils)
+
+    add_executable(aegis-test-vector-add
+        execution/gpu/tests/test_vector_add.cpp
+    )
+    target_link_libraries(aegis-test-vector-add PRIVATE aegis-gpu-kernels GTest::gtest_main CUDA::cudart)
+    add_test(NAME vector_add COMMAND aegis-test-vector-add)
 endif()
