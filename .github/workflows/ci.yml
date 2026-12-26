@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  go:
+    name: Go Build & Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          check-latest: true
+      - name: Vet
+        run: go vet ./...
+      - name: Build CLI & Controller
+        run: make build-go
+      - name: Test
+        run: go test -race -count=1 ./...
+
+  cpp-cpu:
+    name: C++ CPU Probe Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libseccomp-dev libcap-dev
+      - name: Compile aegis-cpu-probe
+        run: |
+          g++ -std=c++20 -Wall -Wextra -Werror execution/cpu/cpu_probe.cpp -lseccomp -lcap -o /tmp/aegis-cpu-probe
+          /tmp/aegis-cpu-probe
