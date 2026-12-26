@@ -1,0 +1,14 @@
+runtime:
+  node_name: local-wsl2
+  ipc_socket: /tmp/aegis-worker.sock
+  database_path: ./aegis.db
+
+gpu:
+  device_index: 0
+  reserved_vram_mb: 1024
+  default_timeout_ms: 10000
+
+cpu_sandbox:
+  cgroup_root: /sys/fs/cgroup/aegis
+  default_memory_mb: 512
+  default_pids_max: 64
