@@ -17,6 +17,7 @@ pkg_check_modules(CAP REQUIRED libcap)
 add_executable(aegis-gpu-probe
     execution/gpu/src/gpu_probe.cu
 )
+target_include_directories(aegis-gpu-probe PRIVATE execution/gpu/include)
 set_target_properties(aegis-gpu-probe PROPERTIES
     CUDA_SEPARABLE_COMPILATION ON
 )
@@ -26,3 +27,17 @@ add_executable(aegis-cpu-probe
 )
 target_include_directories(aegis-cpu-probe PRIVATE ${SECCOMP_INCLUDE_DIRS} ${CAP_INCLUDE_DIRS})
 target_link_libraries(aegis-cpu-probe PRIVATE ${SECCOMP_LIBRARIES} ${CAP_LIBRARIES})
+
+option(AEGIS_BUILD_TESTS "Build C++/CUDA unit tests" ON)
+if(AEGIS_BUILD_TESTS)
+    enable_testing()
+    find_package(GTest REQUIRED)
+    find_package(CUDAToolkit REQUIRED)
+
+    add_executable(aegis-test-cuda-utils
+        execution/gpu/tests/test_cuda_utils.cpp
+    )
+    target_include_directories(aegis-test-cuda-utils PRIVATE execution/gpu/include)
+    target_link_libraries(aegis-test-cuda-utils PRIVATE GTest::gtest_main CUDA::cudart)
+    add_test(NAME cuda_utils COMMAND aegis-test-cuda-utils)
+endif()
