@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 project(aegis_execution LANGUAGES CXX CUDA)
 
-# Avoid propagating an older CUDA host compiler libstdc++ path ahead of the CXX linker.
+# Avoid propagating an older CUDA host compiler libgcc/libstdc++ path ahead of the CXX linker.
 list(FILTER CMAKE_CUDA_IMPLICIT_LINK_DIRECTORIES EXCLUDE REGEX "/lib/gcc/")
 
 set(CMAKE_CXX_STANDARD 20)
@@ -27,6 +27,7 @@ set_target_properties(aegis-gpu-probe PROPERTIES
 
 add_library(aegis-gpu-kernels STATIC
     execution/gpu/kernels/vector_add.cu
+    execution/gpu/kernels/matmul.cu
 )
 target_include_directories(aegis-gpu-kernels PUBLIC execution/gpu/include)
 
@@ -54,4 +55,10 @@ if(AEGIS_BUILD_TESTS)
     )
     target_link_libraries(aegis-test-vector-add PRIVATE aegis-gpu-kernels GTest::gtest_main CUDA::cudart)
     add_test(NAME vector_add COMMAND aegis-test-vector-add)
+
+    add_executable(aegis-test-matmul
+        execution/gpu/tests/test_matmul.cpp
+    )
+    target_link_libraries(aegis-test-matmul PRIVATE aegis-gpu-kernels GTest::gtest_main CUDA::cudart)
+    add_test(NAME matmul COMMAND aegis-test-matmul)
 endif()
