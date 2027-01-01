@@ -28,6 +28,7 @@ set_target_properties(aegis-gpu-probe PROPERTIES
 add_library(aegis-gpu-kernels STATIC
     execution/gpu/kernels/vector_add.cu
     execution/gpu/kernels/matmul.cu
+    execution/gpu/kernels/reduction.cu
 )
 target_include_directories(aegis-gpu-kernels PUBLIC execution/gpu/include)
 
@@ -61,4 +62,10 @@ if(AEGIS_BUILD_TESTS)
     )
     target_link_libraries(aegis-test-matmul PRIVATE aegis-gpu-kernels GTest::gtest_main CUDA::cudart)
     add_test(NAME matmul COMMAND aegis-test-matmul)
+
+    add_executable(aegis-test-reduction
+        execution/gpu/tests/test_reduction.cpp
+    )
+    target_link_libraries(aegis-test-reduction PRIVATE aegis-gpu-kernels GTest::gtest_main CUDA::cudart)
+    add_test(NAME reduction COMMAND aegis-test-reduction)
 endif()
